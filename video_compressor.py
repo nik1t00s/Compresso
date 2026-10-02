@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+from desktop_theme import apply_theme
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Optional
@@ -950,6 +951,8 @@ class MainWindow(QMainWindow):
             self.output_dir_edit.setText(folder)
 
     def start_processing(self) -> None:
+        if self.worker is not None:
+            return
         validation_error = self._validate_selection(self.selected_path)
         if validation_error:
             QMessageBox.warning(self, "Ошибка", validation_error)
@@ -1003,6 +1006,7 @@ class MainWindow(QMainWindow):
         self.worker.finished_success.connect(self._processing_finished)
         self.worker.failed.connect(self._processing_failed)
         self.worker.state_changed.connect(self._set_running_state)
+        self.worker.finished.connect(self._dispose_worker)
         self.worker.start()
 
     def cancel_processing(self) -> None:
@@ -1023,13 +1027,11 @@ class MainWindow(QMainWindow):
         self.open_result_button.setEnabled(True)
         self._append_log(summary)
         QMessageBox.information(self, "Готово", summary)
-        self._dispose_worker()
 
     def _processing_failed(self, message: str) -> None:
         self.open_result_button.setEnabled(bool(self.last_output_dir and self.last_output_dir.exists()))
         self._append_log(message)
         QMessageBox.warning(self, "Статус обработки", message)
-        self._dispose_worker()
 
     def _dispose_worker(self) -> None:
         if not self.worker:
@@ -1055,7 +1057,9 @@ class MainWindow(QMainWindow):
                 event.ignore()
                 return
             self.worker.cancel()
-            self.worker.wait(5000)
+            if not self.worker.wait(5000):
+                event.ignore()
+                return
         event.accept()
 
 
@@ -1088,6 +1092,7 @@ def main() -> int:
         return 1
 
     window = MainWindow()
+    apply_theme(window, 'Compresso', 'Меньше размер. Больше возможностей. Видео и фотографии под вашим контролем.', ('start_button',))
     window.show()
     return app.exec()
 
