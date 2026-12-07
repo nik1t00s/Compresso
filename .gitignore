@@ -12,16 +12,24 @@ env/
 *.p12
 *.pfx
 id_rsa
-
 *.log
 compressed/
-
 .idea/
 .vscode/
 Thumbs.db
 .DS_Store
-
 # Generated caches
 *.pyc.*
 .pytest_cache/
 .ruff_cache/
+node_modules/
+.build-env/
+build/
+dist/
+renderer/
+test-results/
+playwright-report/
+/Compresso.lnk
+*.spec
+
+/dist-handoff/
